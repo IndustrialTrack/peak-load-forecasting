@@ -16,7 +16,7 @@
 
 ## Ссылки на все результаты
 
-- LightGBM. [Результаты](models/lightgbm/results/) · [Отчёт](models/lightgbm/report.md)
+- LightGBM. [Результаты](models/lightgbm/results/) · [Отчёт](docs/lightgbm.md)
 - Общие артефакты. [Модули](lib/) · [Очищенные данные](data/clean/)
 
 ## Выводы
