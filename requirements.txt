@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Зависимости проекта. Версии зафиксированы по окружению, в котором
 # получены результаты CNN 1D.
 tensorflow==2.21.0
@@ -6,3 +7,11 @@ numpy==2.5.4
 matplotlib==3.11.2
 seaborn==0.13.2
 scikit-learn==1.9.1
+=======
+holidays==0.109
+lightgbm==4.7.0
+matplotlib==3.10.8
+mlforecast==1.1.0
+numpy==2.3.5
+pandas==2.2.3
+>>>>>>> 99249b15daed5f92995b4d43372fc1a71dfb737e

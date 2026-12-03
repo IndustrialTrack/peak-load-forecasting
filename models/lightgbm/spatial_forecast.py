@@ -3,38 +3,16 @@
 from concurrent.futures import ProcessPoolExecutor
 from itertools import repeat
 from multiprocessing import get_context
-from pathlib import Path
-import sys
 
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent
-LOCAL_ROOT = ROOT.parent / "walk-forward forecasting with an expanding window"
-sys.path.insert(0, str(LOCAL_ROOT))
+from lib.preprocessing import add_calendar
+from lib.split import FORECAST_START, ONE_DAY, TRAIN_START, split_history
 
-from forecast import (
-    DATASETS,
-    EXOG,
-    FORECAST_START,
-    ONE_DAY,
-    REGION,
-    TRAIN_START,
-    add_calendar,
-    build_forecaster,
-    load_data,
-    metrics,
-    peak_results,
-)
+from .data import REGION, REGIONS, load_data
+from .forecast import EXOG, RESULTS, build_forecaster
 
-# Идентификатор в выгрузках СО ЕЭС и координаты административного центра.
-REGIONS = {
-    "Кировская область": ("33", 58.604, 49.668),
-    "Пермский край": ("57", 58.011, 56.250),
-    "Тюменская область": ("71", 57.153, 65.535),
-    "Челябинская область": ("75", 55.164, 61.437),
-    "Удмуртская Республика": ("94", 56.853, 53.207),
-}
 ID_TIME = ["unique_id", "ds"]
 TARGET = [*ID_TIME, "y"]
 FEATURES = [*EXOG, "neighbor_lag24", "neighbor_lag168", "neighbor_change"]
@@ -67,43 +45,25 @@ def predict_days(data, days):
     train_columns = TARGET + FEATURES
     forecasts = []
     for day in days:
-        offset = data.ds.searchsorted(day)
+        history, future = split_history(data, day, day + ONE_DAY)
         model = build_forecaster("extended_400")
         model.models["forecast"].set_params(n_jobs=1)
-        model.fit(data.iloc[:offset][train_columns], static_features=[])
-        predicted = model.predict(24, X_df=data.iloc[offset:offset + 24][future_columns])
+        model.fit(history[train_columns], static_features=[])
+        predicted = model.predict(len(future), X_df=future[future_columns])
         forecasts.append(predicted.set_index("ds").forecast)
 
     print(f"Прогноз готов за {days[0].date()} — {days[-1].date()}", flush=True)
     return pd.concat(forecasts)
 
 
-def summarize(predictions):
-    rows = []
-    for mode, description in (("local", "Задача 1, локальный"), ("spatial", "Задача 2, пространственный")):
-        scored = predictions.rename(columns={f"{mode}_y_pred": "y_pred"})
-        peaks = peak_results(scored)
-        rows.append({
-            "model": description,
-            "region": REGION,
-            "start": scored.ds.min().date(),
-            "end": scored.ds.max().date(),
-            **metrics(scored.y, scored.y_pred),
-            "complete_days": len(peaks),
-            "peak_MAE": peaks.MAE.mean(),
-            "peak_top3_hit_pct": peaks.hits.mean() / 3 * 100,
-        })
-    return pd.DataFrame(rows)
-
-
 def main():
     local_forecast = pd.read_csv(
-        LOCAL_ROOT / "forecast_2026.csv", usecols=["ds", "y_pred"], parse_dates=["ds"],
+        RESULTS / "local_2026.csv", usecols=["ds", "y_pred"], parse_dates=["ds"],
     ).rename(columns={"y_pred": "local_y_pred"})
     target = load_data()
     peer_series = {
-        name: load_data(DATASETS / f"electricity_{code}.csv", region=name)
-        for name, (code, _, _) in REGIONS.items()
+        name: load_data(name)
+        for name in REGIONS
         if name != REGION
     }
     target_last = target.loc[target.observed.notna(), "ds"].max()
@@ -136,10 +96,7 @@ def main():
         raise ValueError("Получен неполный пространственный прогноз")
 
     output.insert(0, "region", REGION)
-    summary = summarize(output)
-    output.to_csv(ROOT / "forecast_2026.csv", index=False)
-    summary.to_csv(ROOT / "comparison.csv", index=False, float_format="%.8f")
-    print(summary.round(4).to_string(index=False), flush=True)
+    output.to_csv(RESULTS / "spatial_2026.csv", index=False)
 
 
 if __name__ == "__main__":
