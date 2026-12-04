@@ -1,6 +1,6 @@
 ## Команда
 1) Дивиченская А.А. ЕТ-243
-2) Пугач С.Е. ЕТ-243
+2) Пугач С.Е. ЕТ-243 - [CNN 1D](models/cnn_1d/README.md)
 3) Никитин А.С. ЕТ-212 - [LightGBM](https://github.com/IndustrialTrack/peak-load-forecasting/tree/main/models/lightgbm)
 4) Вайнерт А.С. ЕТ-213
 5) Кротиков Я.Е. ЕТ-213

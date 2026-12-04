@@ -1,8 +1,14 @@
-"""Пространственный вариант CNN 1D (Задача 2).
+"""Расширяющее обучение CNN 1D с дополнительными регионами.
 
-Вход модели — последние 168 часов по нескольким регионам, выход — 24 часа
-целевого региона (по умолчанию Челябинская область). Это позволяет
-проверить, помогает ли учёт соседних энергосистем локальному прогнозу.
+Вход модели — последние 168 часов по нескольким регионам (Челябинская
+область + доступные соседние/связанные энергосистемы), выход — 24 часа
+целевого региона. История обучения начинается с 2022 года и расширяется
+каждый день: для прогноза дня D модель обучается на всех фактических
+данных строго до 00:00 дня D. Тест — 2026 год, режим walk-forward.
+
+Дополнительные регионы берутся из ``data/clean`` (или ``datasets``):
+33 — Кировская область, 57 — Пермский край, 71 — Тюменская область,
+75 — Челябинская область (цель), 94 — Удмуртская Республика.
 
 Запуск из корня репозитория::
 
@@ -14,6 +20,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import random
 import sys
@@ -45,21 +52,25 @@ from lib.split import (  # noqa: E402
 )
 
 METHOD_DIR = Path(__file__).resolve().parents[1]
-DATA_DIR = PROJECT_ROOT / "datasets"
-OUTPUT_DIR = METHOD_DIR / "results" / "multi_region_2026"
+# data/clean — единые подготовленные ряды; datasets — исходные выгрузки.
+DATA_DIR = PROJECT_ROOT / "data" / "clean"
+if not DATA_DIR.is_dir():
+    DATA_DIR = PROJECT_ROOT / "datasets"
+OUTPUT_DIR = METHOD_DIR / "results" / "spatial_expanding_2026"
 
 DEFAULT_REGION_FILES = [
-    "electricity_33.csv",
-    "electricity_57.csv",
-    "electricity_71.csv",
-    "electricity_75.csv",
-    "electricity_94.csv",
+    "electricity_33.csv",  # Кировская область
+    "electricity_57.csv",  # Пермский край
+    "electricity_71.csv",  # Тюменская область
+    "electricity_75.csv",  # Челябинская область — целевой регион
+    "electricity_94.csv",  # Удмуртская Республика
 ]
 DEFAULT_TARGET_FILE = "electricity_75.csv"
 DEFAULT_EPOCHS = 50
 DEFAULT_BATCH_SIZE = 32
 DEFAULT_SEED = 42
-DEFAULT_WORKERS = min(2, os.cpu_count() or 1)
+# На Windows процессы с TensorFlow нестабильны, по умолчанию обучаем в одном.
+DEFAULT_WORKERS = 1 if os.name == "nt" else min(2, os.cpu_count() or 1)
 
 
 def set_global_seed(seed: int) -> None:
@@ -163,10 +174,35 @@ def forecast_one_day(payload: dict) -> list[dict]:
     ]
 
 
+def common_last_valid(frame: pd.DataFrame) -> pd.Timestamp:
+    """Последний час, по которому есть факт во всех регионах."""
+    last = [frame[column].last_valid_index() for column in frame.columns]
+    last = [value for value in last if value is not None]
+    if not last:
+        raise RuntimeError("В данных нет ни одного общего фактического часа")
+    return min(last)
+
+
+def daily_cache_path(cache_dir: Path, day: pd.Timestamp) -> Path:
+    return cache_dir / f"{pd.Timestamp(day).strftime('%Y-%m-%d')}.csv"
+
+
+def read_cached_predictions(cache_dir: Path, dates: list[pd.Timestamp]) -> list[dict]:
+    rows: list[dict] = []
+    for day in dates:
+        path = daily_cache_path(cache_dir, day)
+        if path.exists():
+            rows.extend(pd.read_csv(path).to_dict("records"))
+    return rows
+
+
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Пространственная CNN 1D")
+    parser = argparse.ArgumentParser(
+        description="Расширяющая CNN 1D с дополнительными регионами"
+    )
     parser.add_argument("--target", default=DEFAULT_TARGET_FILE)
     parser.add_argument("--regions", nargs="*", default=DEFAULT_REGION_FILES)
+    parser.add_argument("--data-dir", type=Path, default=DATA_DIR)
     parser.add_argument("--output", type=Path, default=OUTPUT_DIR)
     parser.add_argument("--start", default=str(TEST_START.date()))
     parser.add_argument("--end", default=str(TEST_END.date()))
@@ -175,6 +211,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE)
     parser.add_argument("--workers", type=int, default=DEFAULT_WORKERS)
     parser.add_argument("--sequential", action="store_true")
+    parser.add_argument("--no-plots", action="store_true")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     return parser.parse_args()
 
@@ -186,15 +223,20 @@ def main() -> None:
     if args.target not in args.regions:
         raise ValueError("Целевой регион должен входить в список --regions")
 
-    paths = [DATA_DIR / name for name in args.regions]
+    paths = [args.data_dir / name for name in args.regions]
     names = [Path(name).stem for name in args.regions]
     frame = load_multi_region_frame(paths, names=names).loc[TRAIN_START:]
     target = Path(args.target).stem
 
+    # Дополнительные регионы заканчиваются раньше целевого, поэтому
+    # оцениваем только дни, по которым есть факт во всех рядах.
+    common_end = common_last_valid(frame).normalize()
+    effective_end = min(pd.Timestamp(args.end).normalize(), common_end)
+
     dates = evaluation_dates(
         frame[target],
         test_start=args.start,
-        test_end=args.end,
+        test_end=effective_end,
         horizon=FORECAST_HORIZON,
     )
     if args.max_days and args.max_days > 0:
@@ -202,7 +244,10 @@ def main() -> None:
     if not dates:
         raise RuntimeError("Нет полных суток для оценки")
 
+    print(f"Данные: {args.data_dir}")
     print(f"Целевой регион: {target}; входных регионов: {len(names)}")
+    print(f"История обучения: с {TRAIN_START.date()} (расширяется каждый день)")
+    print(f"Период оценки: {dates[0].date()} — {dates[-1].date()}")
     print(f"Дней для прогноза: {len(dates)}")
 
     base_payload = {
@@ -218,18 +263,52 @@ def main() -> None:
     }
     payloads = [{**base_payload, "day": day} for day in dates]
 
-    rows: list[dict] = []
-    if not args.sequential and args.workers > 1:
+    cache_dir = args.output / "daily_predictions"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    cached_dates = [
+        day for day in dates if daily_cache_path(cache_dir, day).exists()
+    ]
+    pending_dates = [day for day in dates if day not in set(cached_dates)]
+    print(
+        f"Кэш: {len(cached_dates)} дн. готово, "
+        f"{len(pending_dates)} дн. нужно посчитать"
+    )
+
+    pending_payloads = [
+        {**base_payload, "day": day} for day in pending_dates
+    ]
+    done = len(cached_dates)
+    if pending_payloads and not args.sequential and args.workers > 1:
         print(f"Параллельное обучение: {args.workers} процесса(ов)")
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
-            futures = [pool.submit(forecast_one_day, item) for item in payloads]
+            futures = {
+                pool.submit(forecast_one_day, item): item["day"]
+                for item in pending_payloads
+            }
             for future in as_completed(futures):
-                rows.extend(future.result())
+                day = futures[future]
+                daily_rows = future.result()
+                if daily_rows:
+                    pd.DataFrame(daily_rows).to_csv(
+                        daily_cache_path(cache_dir, day), index=False
+                    )
+                done += 1
+                print(
+                    f"[{done}/{len(dates)}] {pd.Timestamp(day).date()} "
+                    f"— готово"
+                )
     else:
-        for number, item in enumerate(payloads, start=1):
-            print(f"[{number}/{len(payloads)}] {item['day'].date()}")
-            rows.extend(forecast_one_day(item))
+        for number, item in enumerate(pending_payloads, start=done + 1):
+            day = item["day"]
+            print(f"[{number}/{len(dates)}] {pd.Timestamp(day).date()}")
+            daily_rows = forecast_one_day(item)
+            if daily_rows:
+                pd.DataFrame(daily_rows).to_csv(
+                    daily_cache_path(cache_dir, day), index=False
+                )
+            done += 1
 
+    rows = read_cached_predictions(cache_dir, dates)
     if not rows:
         print("Нет полных дней для оценки; predictions не создан.")
         return
@@ -239,9 +318,49 @@ def main() -> None:
         predictions,
         output_dir=args.output,
         region="Челябинская область",
-        approach="spatial (all regions as inputs)",
+        approach="spatial expanding (all regions as inputs)",
+        make_plots=not args.no_plots,
     )
+
+    # Готовый ряд для будущего графика «факт vs прогноз за год».
+    year_ahead = predictions[
+        ["date", "hour", "actual_consumption", "predicted_consumption"]
+    ].copy()
+    year_ahead.insert(
+        0,
+        "datetime",
+        pd.to_datetime(year_ahead["date"])
+        + pd.to_timedelta(year_ahead["hour"], unit="h"),
+    )
+    year = pd.Timestamp(args.start).year
+    year_ahead.to_csv(
+        args.output / f"year_ahead_{year}.csv",
+        index=False,
+        encoding="utf-8-sig",
+    )
+
+    config = {
+        "target": target,
+        "regions": names,
+        "data_dir": str(args.data_dir),
+        "train_start": str(TRAIN_START),
+        "test_start": str(args.start),
+        "test_end": str(dates[-1].date()),
+        "window": WINDOW_SIZE,
+        "horizon": FORECAST_HORIZON,
+        "epochs": args.epochs,
+        "batch_size": args.batch_size,
+        "workers": args.workers,
+        "seed": args.seed,
+        "mode": "expanding walk-forward, daily retrain",
+    }
+    (args.output / "run_config.json").write_text(
+        json.dumps(config, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
     print(f"Результаты: {args.output}")
+    print(f"Ряд для графика: {args.output / f'year_ahead_{year}.csv'}")
 
 
 if __name__ == "__main__":
