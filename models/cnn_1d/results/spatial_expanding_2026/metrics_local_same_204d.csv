@@ -1,0 +1,2 @@
+﻿period_start,period_end,region,approach,n_days,n_hours,MAE,RMSE,MAPE,R2,Top1_hit,Top3_hit,Top5_hit,Peak_MAPE,Peak_MAE,WAPE
+2026-01-01,2026-07-23,Челябинская область,local rolling (same period),204,4896,93.7289,119.7864,2.3691,0.9296,10.7843,34.4771,47.1569,2.0178,88.1616,2.28

@@ -1,2 +1,0 @@
-﻿period_start,period_end,region,approach,n_days,n_hours,MAE,RMSE,MAPE,R2,Top1_hit,Top3_hit,Top5_hit,Peak_MAPE,Peak_MAE,WAPE
-2026-01-01,2026-09-18,Челябинская область,local (one-shot),261,6264,93.9154,117.6336,2.336,0.9217,11.1111,34.355,48.1226,2.9838,130.0635,2.3088

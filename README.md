@@ -1,9 +1,9 @@
 ## Команда
-1) Дивиченская А.А. ЕТ-243
+1) Дивиченская А.А. ЕТ-243 - [N-HITS](N-HITS/README.md)
 2) Пугач С.Е. ЕТ-243 - [CNN 1D](models/cnn_1d/README.md)
-3) Никитин А.С. ЕТ-212 - [LightGBM](https://github.com/IndustrialTrack/peak-load-forecasting/tree/main/models/lightgbm)
-4) Вайнерт А.С. ЕТ-213
-5) Кротиков Я.Е. ЕТ-213
+3) Никитин А.С. ЕТ-212 - [LightGBM](models/lightgbm/README.md)
+4) Вайнерт А.С. ЕТ-213 - [SARIMA](SARIMA/README.md)
+5) Кротиков Я.Е. ЕТ-213 - [Prophet](prophet/README.md)
 # Прогнозирование пиковых часов электропотребления энергосистемы на сутки вперед
 
 Программный модуль для автоматизированного сбора исторических данных об электропотреблении и прогнозирования **трёх наиболее нагруженных часов следующего дня** для выбранной энергосистемы (региона).
@@ -58,9 +58,6 @@
 ```text
 2022–2025
 ```
-
-или другой период, достаточный для формирования репрезентативной обучающей выборки.
-
 Пример структуры данных:
 
 | Поле                 | Описание                           |
@@ -76,60 +73,71 @@
 
 ---
 
-## Прогнозируемая величина
-
-Основной объект прогнозирования — почасовое электропотребление на следующие сутки:
-
-```text
-D + 1
-```
-
-Для каждого из 24 часов следующего дня модель формирует прогноз:
-
-```text
-ŷ₁, ŷ₂, ..., ŷ₂₄
-```
-
-После этого часы сортируются по прогнозируемому уровню нагрузки.
-
-Например:
-
-```text
-15:00 → 4180 МВт
-16:00 → 4250 МВт
-17:00 → 4310 МВт
-...
-```
-
-Три часа с наибольшим прогнозируемым значением формируют прогнозируемый Top-3.
-
----
-
-## Вероятностный прогноз
-
-Помимо ранжирования часов, система должна оценивать степень уверенности модели.
-
-Пример результата:
-
-```text
-Дата: 25.09.2026
-
-Прогнозируемые пиковые часы:
-
-1. 18:00 — 4310 МВт — Probability: 0.72
-2. 17:00 — 4285 МВт — Probability: 0.64
-3. 19:00 — 4250 МВт — Probability: 0.51
-```
-
-Probability Score интерпретируется как оценка вероятности того, что соответствующий час попадёт в фактическую тройку наиболее нагруженных часов.
-
-Для получения вероятностных оценок может использоваться отдельный этап калибровки модели.
-
----
-
 ## Статус проекта
 
-**В разработке**
+**В разработке.** Основные результаты уже сохранены в репозитории; часть
+дополнительных методов ещё приводится к общей структуре.
+
+## Что уже сделано
+
+Актуально на **2026-12-04**. Полная сводка чисел и ссылок находится в
+[`RESULTS.md`](RESULTS.md).
+
+### Данные и общая инфраструктура
+
+- Собраны и очищены почасовые ряды по пяти регионам: **33, 57, 71, 75, 94**.
+  Сырые данные — [`data/raw/`](data/raw/), очищенные —
+  [`data/clean/`](data/clean/).
+- Подготовлены общие модули: [`lib/preprocessing.py`](lib/preprocessing.py),
+  [`lib/split.py`](lib/split.py), [`lib/metrics.py`](lib/metrics.py).
+  Они используются в LightGBM и CNN 1D; SARIMA и Prophet пока работают
+  через собственные исторические пайплайны.
+- Зависимости зафиксированы в [`requirements.txt`](requirements.txt).
+- Скрипт подготовки данных: [`utils/prepare_data.py`](utils/prepare_data.py).
+
+### Методы и результаты
+
+| Метод | Участник | Статус | Что сделано | Ключевой результат | Артефакты |
+|---|---|---|---|---|---|
+| LightGBM | Никитин А.С., ЕТ-212 | готово | Годовой прогноз, локальный и пространственный walk-forward, отчёт и графики | Локальный WF, 262 суток: MAE **78,3018**, MAPE **1,9455%**, Top-3 **38,1679%**. Пространственный WF: MAE **78,8224**, Top-3 **38,2952%** | [`README`](models/lightgbm/README.md) · [`report`](models/lightgbm/report.md) · [`metrics.csv`](models/lightgbm/results/metrics.csv) |
+| CNN 1D, local rolling | Пугач С.Е., ЕТ-243 | готово | Ежедневное переобучение на расширяющейся истории, 269 полных суток 2026 года | MAE **92,6451**, MAPE **2,3501%**, R² **0,9192**, Top-3 **34,3247%** | [`README`](models/cnn_1d/README.md) · [`report`](models/cnn_1d/report.md) · [`metrics.csv`](models/cnn_1d/results/metrics.csv) |
+| CNN 1D, spatial one-shot | Пугач С.Е., ЕТ-243 | готово | Сравнение local и spatial с пятью регионами на 261 сутках | Local MAE **93,9154**; spatial MAE **104,4343**. Spatial лучше по Top-3: **34,6105%** против **34,3550%** | [`metrics_comparison.csv`](models/cnn_1d/results/spatial_experiment/metrics_comparison.csv) |
+| CNN 1D, spatial expanding | Пугач С.Е., ЕТ-243 | в работе | Expanding walk-forward с пятью регионами, прогноз на 2026 год | Итоговые метрики появятся после завершения полного периода | [`spatial_expanding_2026/`](models/cnn_1d/results/spatial_expanding_2026/) |
+| SARIMA | Вайнерт А.С., ЕТ-213 | результаты есть, оформление не завершено | Rolling-прогноз и расчёт метрик | MAE **84,2663**, MAPE **2,0428%**, Hit-Rate **32,1260%** на 6459 часах 2026 года | [`metrics`](SARIMA/model_comparison_metrics.csv) · [`forecast`](SARIMA/forecast_2026_improved_hourly.csv) |
+| Prophet | Кротиков Я.Е., ЕТ-213 | частично | Пайплайн Prophet, подбор параметров, годовой график | Сводные метрики в CSV пока не сохранены | [`README`](prophet/README.md) · [`график`](prophet/forecast_year_75_prophet_2026.png) |
+| N-HITS | Дивиченская А.А., ЕТ-243 | внешний Colab | Модель исследовалась во внешнем Colab | Результаты в репозиторий пока не перенесены | [`README`](N-HITS/README.md) |
+
+### Как воспроизвести
+
+```bash
+python -m pip install -r requirements.txt
+python -m utils.prepare_data
+
+# LightGBM
+python -m models.lightgbm.forecast --year-ahead
+python -m models.lightgbm.forecast
+python -m models.lightgbm.spatial_forecast
+python -m models.lightgbm.evaluate
+
+# CNN 1D: локальный walk-forward и пересчёт метрик
+python models/cnn_1d/code/LearnCNN.py
+python models/cnn_1d/code/evaluate.py
+
+# CNN 1D: multi-region expanding walk-forward (долго, много переобучений)
+python models/cnn_1d/code/LearnCNN_MultiRegion.py --workers 8
+```
+
+Команды и параметры конкретных методов также описаны в их `README.md`.
+
+### Ссылки на все результаты
+
+- [Сводный файл результатов](RESULTS.md)
+- [LightGBM: краткий отчёт](docs/lightgbm.md) · [полный отчёт](models/lightgbm/report.md)
+- [CNN 1D: краткий отчёт](docs/cnn_1d.md) · [полный отчёт](models/cnn_1d/report.md)
+- [SARIMA: метрики](SARIMA/model_comparison_metrics.csv) · [прогноз](SARIMA/forecast_2026_improved_hourly.csv)
+- [Prophet: описание](prophet/README.md) · [годовой график](prophet/forecast_year_75_prophet_2026.png)
+- [N-HITS: внешний Colab](N-HITS/README.md)
+- [Очищенные данные](data/clean/) · [общие модули](lib/)
 
 ## Заказчик
 
