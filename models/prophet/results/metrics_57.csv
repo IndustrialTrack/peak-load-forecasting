@@ -1,0 +1,2 @@
+﻿period_start,period_end,region,approach,n_days,n_hours,MAE,RMSE,MAPE,R2,Top1_hit,Top3_hit,Top5_hit,Peak_MAPE,Peak_MAE,WAPE
+2026-01-01,2026-09-18,57,prophet,261,6264,80.8279,101.1668,3.0936,0.9204,7.6628,26.9476,45.8238,2.8951,80.4449,3.0631
