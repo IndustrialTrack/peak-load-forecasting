@@ -33,15 +33,4 @@
 
 Для четырёх регионов рассчитаны MAE, RMSE, MAPE, R², Top-1/3/5 и ошибки на фактических пиковых часах. Таблицы приведены в отчёте метода.
 
-## Как воспроизвести
-
-В PowerShell из корня командного репозитория, Python 3.11. Команды создают окружение, устанавливают зависимости, проверяют использование будущих данных и запускают расчёт в двух процессах.
-
-```powershell
-py -3.11 -m venv .venv-prophet
-.\.venv-prophet\Scripts\python.exe -m pip install -r models/prophet/requirements.txt
-.\.venv-prophet\Scripts\python.exe models/prophet/test_no_leakage.py
-.\.venv-prophet\Scripts\python.exe models/prophet/main.py --window-years 4 -j 2 --out results_rerun
-```
-
-Новые результаты появятся в `results_rerun/`. Для проверки опубликованных чисел достаточно CSV из папки `results/`.
+Для проверки опубликованных чисел достаточно CSV из папки `results/`.
