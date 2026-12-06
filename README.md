@@ -80,7 +80,7 @@
 
 ## Что уже сделано
 
-Актуально на **2026-12-04**. Полная сводка чисел и ссылок находится в
+Актуально на **2026-12-06**. Полная сводка чисел и ссылок находится в
 [`RESULTS.md`](RESULTS.md).
 
 ### Данные и общая инфраструктура
@@ -100,12 +100,24 @@
 | Метод | Участник | Статус | Что сделано | Ключевой результат | Артефакты |
 |---|---|---|---|---|---|
 | LightGBM | Никитин А.С., ЕТ-212 | готово | Годовой прогноз, локальный и пространственный walk-forward, отчёт и графики | Локальный WF, 262 суток: MAE **78,3018**, MAPE **1,9455%**, Top-3 **38,1679%**. Пространственный WF: MAE **78,8224**, Top-3 **38,2952%** | [`README`](models/lightgbm/README.md) · [`report`](models/lightgbm/report.md) · [`metrics.csv`](models/lightgbm/results/metrics.csv) |
-| CNN 1D, local rolling | Пугач С.Е., ЕТ-243 | готово | Ежедневное переобучение на расширяющейся истории, 269 полных суток 2026 года | MAE **92,6451**, MAPE **2,3501%**, R² **0,9192**, Top-3 **34,3247%** | [`README`](models/cnn_1d/README.md) · [`report`](models/cnn_1d/report.md) · [`summary`](models/cnn_1d/results/summary_local_wf_2026-01_2026-09.csv) |
-| CNN 1D, spatial one-shot | Пугач С.Е., ЕТ-243 | готово | Сравнение local и spatial с пятью регионами на 261 сутках | Local MAE **93,9154**; spatial MAE **104,4343**. Spatial лучше по Top-3: **34,6105%** против **34,3550%** | [`metrics_comparison.csv`](models/cnn_1d/results/spatial_experiment/metrics_comparison.csv) |
-| CNN 1D, spatial expanding | Пугач С.Е., ЕТ-243 | в работе | Expanding walk-forward с пятью регионами, прогноз на 2026 год | Итоговые метрики появятся после завершения полного периода | [`spatial_expanding_2026/`](models/cnn_1d/results/spatial_expanding_2026/) |
+| CNN 1D, walk-forward (local, 1 регион) | Пугач С.Е., ЕТ-243 | готово | Ежедневное переобучение на расширяющейся истории, 269 полных суток 2026 года | MAE **92,6451**, MAPE **2,3501%**, R² **0,9192**, Top-3 **34,3247%** | [`README`](models/cnn_1d/README.md) · [`report`](models/cnn_1d/report.md) · [`summary`](models/cnn_1d/results/summary_local_wf_2026-01_2026-09.csv) |
+| CNN 1D, walk-forward (multi-region, 5 регионов) | Пугач С.Е., ЕТ-243 | готово | Expanding walk-forward с пятью регионами (33, 57, 71, 75, 94), прогноз по Челябинской области, 262 суток 2026 года | MAE **104,6441**, MAPE **2,5766%**, R² **0,9004**, Top-3 **29,3893%** | [`summary`](models/cnn_1d/results/spatial_expanding_2026/summary_multi_wf_2026-01_2026-09.csv) |
 | SARIMA | Вайнерт А.С., ЕТ-213 | результаты есть, оформление не завершено | Rolling-прогноз и расчёт метрик | MAE **84,2663**, MAPE **2,0428%**, Hit-Rate **32,1260%** на 6459 часах 2026 года | [`metrics`](SARIMA/model_comparison_metrics.csv) · [`forecast`](SARIMA/forecast_2026_improved_hourly.csv) |
 | Prophet | Кротиков Я.Е., ЕТ-213 | частично | Пайплайн Prophet, подбор параметров, годовой график | Сводные метрики в CSV пока не сохранены | [`README`](prophet/README.md) · [`график`](prophet/forecast_year_75_prophet_2026.png) |
 | N-HITS | Дивиченская А.А., ЕТ-243 | внешний Colab | Модель исследовалась во внешнем Colab | Результаты в репозиторий пока не перенесены | [`README`](N-HITS/README.md) |
+
+### CNN 1D: два эксперимента
+
+| Метод | Период оценки | MAE, МВт·ч | RMSE, МВт·ч | MAPE, % | R² | Top-1, % | Top-3, % | Top-5, % | MAPE пиковых часов, % | Ссылка на результаты |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| CNN 1D, walk-forward (local, 1 регион) | 01.01.2026–26.09.2026, 269 суток | 92,6451 | 118,0153 | 2,3501 | 0,9192 | 12,6394 | 34,3247 | 47,9554 | 2,1888 | [`summary`](models/cnn_1d/results/summary_local_wf_2026-01_2026-09.csv) |
+| CNN 1D, walk-forward (multi-region, 5 регионов) | 01.01.2026–19.09.2026, 262 суток | 104,6441 | 132,4743 | 2,5766 | 0,9004 | 12,2137 | 29,3893 | 45,2672 | 3,0654 | [`summary`](models/cnn_1d/results/spatial_expanding_2026/summary_multi_wf_2026-01_2026-09.csv) |
+
+Локальный вариант использует один ряд (Челябинская область), multi-region —
+пять рядов (33, 57, 71, 75, 94); прогноз в обоих случаях строится по региону 75.
+Период multi-region короче (262 против 269 суток), потому что ряд региона 57
+заканчивается 19.09.2026 и определяет общий доступный диапазон. Локальный
+walk-forward точнее по всем метрикам, включая пиковые часы.
 
 ### Как воспроизвести
 
