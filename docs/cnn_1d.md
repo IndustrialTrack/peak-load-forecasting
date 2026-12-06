@@ -15,7 +15,7 @@
 | Top-5 | 47.9554% |
 | MAPE пиковых часов | 2.1888% |
 
-Источник чисел: [`models/cnn_1d/results/metrics.csv`](../models/cnn_1d/results/metrics.csv).
+Источник чисел: [`models/cnn_1d/results/summary_local_wf_2026-01_2026-09.csv`](../models/cnn_1d/results/summary_local_wf_2026-01_2026-09.csv).
 
 Основной вывод: CNN хорошо воспроизводит общий уровень нагрузки, но
 сглаживает локальные максимумы, поэтому Top-3 hit rate заметно ниже, чем

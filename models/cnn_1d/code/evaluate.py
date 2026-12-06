@@ -42,10 +42,12 @@ def resolve_predictions(path: Path | None, output_dir: Path) -> Path:
             raise FileNotFoundError(path)
         return path
 
-    for candidate in (
+    candidates = [
         output_dir / "predictions.csv",
         output_dir / "rolling_predictions.csv",
-    ):
+    ]
+    candidates.extend(sorted(output_dir.glob("hourly_*_wf_*.csv")))
+    for candidate in candidates:
         if candidate.is_file():
             return candidate
     raise FileNotFoundError(
@@ -68,6 +70,7 @@ def main() -> None:
         output_dir=args.output,
         region=args.region,
         approach="local (rolling daily retrain)",
+        slug="local_wf",
         make_plots=not args.no_plots,
     )
 
@@ -76,8 +79,9 @@ def main() -> None:
     region_table = summary.copy()
     numeric = region_table.select_dtypes(include="number").columns
     region_table[numeric] = region_table[numeric].round(4)
+    period = f"{details['period_start'][:7]}_{details['period_end'][:7]}"
     region_table.to_csv(
-        args.output / "metrics_by_region.csv",
+        args.output / f"summary_local_wf_{period}_by_region.csv",
         index=False,
         encoding="utf-8-sig",
     )

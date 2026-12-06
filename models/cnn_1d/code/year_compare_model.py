@@ -6,7 +6,7 @@
 
 Запуск из корня репозитория::
 
-    python models/cnn_1d/code/generateCNN.py
+    python models/cnn_1d/code/year_compare_model.py
 """
 from __future__ import annotations
 
@@ -97,7 +97,7 @@ def main() -> None:
     plot_data = result.dropna(subset=["planned_consumption", "cnn_prediction"])
 
     args.output.mkdir(parents=True, exist_ok=True)
-    result.to_csv(args.output / "comparison_2026.csv", encoding="utf-8-sig")
+    result.to_csv(args.output / "hourly_yearly_local_oneshot_2026.csv", encoding="utf-8-sig")
 
     fig, axis = plt.subplots(figsize=(16, 7))
     axis.plot(plot_data.index, plot_data["planned_consumption"], label="План")
@@ -110,7 +110,7 @@ def main() -> None:
     axis.grid(True, alpha=0.3)
     fig.autofmt_xdate()
     fig.tight_layout()
-    fig.savefig(args.output / "comparison_2026.png", dpi=160)
+    fig.savefig(args.output / "plot_yearly_local_oneshot_2026.png", dpi=160)
     plt.close(fig)
 
     print(f"Сохранено: {args.output}")

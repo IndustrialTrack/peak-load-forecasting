@@ -105,7 +105,7 @@ def save_metrics_and_plot(
         f"Top-5 hit: {metrics['Top5_hit']:.2f} %",
         f"MAPE пиковых часов: {metrics['Peak_MAPE']:.4f} %",
     ]
-    (output_dir / f"metrics_{day:%Y-%m-%d}.txt").write_text(
+    (output_dir / f"summary_day_local_oneshot_{day:%Y-%m-%d}.txt").write_text(
         "\n".join(lines) + "\n", encoding="utf-8"
     )
 
@@ -138,7 +138,7 @@ def save_metrics_and_plot(
             axis.set_ylim(low - padding, high + padding)
 
     fig.tight_layout()
-    fig.savefig(output_dir / f"forecast_{day:%Y-%m-%d}.png", dpi=150)
+    fig.savefig(output_dir / f"plot_day_local_oneshot_{day:%Y-%m-%d}.png", dpi=150)
     plt.close(fig)
 
 

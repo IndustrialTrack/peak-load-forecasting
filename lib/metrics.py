@@ -317,13 +317,19 @@ def save_artifacts(
     output_dir: str | Path,
     region: str = "",
     approach: str = "local",
+    slug: str | None = None,
     date_column: str = DATE_COLUMN,
     hour_column: str | None = HOUR_COLUMN,
     actual_column: str = ACTUAL_COLUMN,
     predicted_column: str = PREDICTED_COLUMN,
     make_plots: bool = True,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, float], pd.DataFrame]:
-    """Сохраняет predictions, дневные/сводные/месячные метрики и графики."""
+    """Сохраняет predictions, дневные/сводные/месячные метрики и графики.
+
+    ``slug`` включает единую схему имён ``<уровень>_<метод>_<период>``,
+    например ``hourly_local_wf_2026-01_2026-09.csv``. Если ``slug`` не задан,
+    используются исторические имена (``predictions.csv`` и т. д.).
+    """
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -355,15 +361,42 @@ def save_artifacts(
     }
     summary_frame = pd.DataFrame([summary_row], columns=SUMMARY_COLUMNS)
 
-    predictions.to_csv(output_dir / "predictions.csv", index=False, encoding="utf-8-sig")
+    if slug:
+        period = f"{summary['period_start'][:7]}_{summary['period_end'][:7]}"
+        tag = f"{slug}_{period}"
+        names = {
+            "predictions": f"hourly_{tag}.csv",
+            "per_day": f"daily_{tag}.csv",
+            "summary": f"summary_{tag}.csv",
+            "monthly": f"monthly_{tag}.csv",
+            "readme": f"readme_{tag}.txt",
+            "period_plot": f"plot_period_{tag}.png",
+            "daily_plot": f"plot_daily_{tag}.png",
+            "monthly_plot": f"plot_monthly_{tag}.png",
+        }
+    else:
+        names = {
+            "predictions": "predictions.csv",
+            "per_day": "forecast_metrics.csv",
+            "summary": "metrics.csv",
+            "monthly": "monthly_metrics.csv",
+            "readme": "summary.txt",
+            "period_plot": "actual_vs_predicted.png",
+            "daily_plot": "daily_metrics_boxplot.png",
+            "monthly_plot": "monthly_metrics.png",
+        }
+
+    predictions.to_csv(
+        output_dir / names["predictions"], index=False, encoding="utf-8-sig"
+    )
     _round_numeric(per_day).to_csv(
-        output_dir / "forecast_metrics.csv", index=False, encoding="utf-8-sig"
+        output_dir / names["per_day"], index=False, encoding="utf-8-sig"
     )
     _round_numeric(summary_frame).to_csv(
-        output_dir / "metrics.csv", index=False, encoding="utf-8-sig"
+        output_dir / names["summary"], index=False, encoding="utf-8-sig"
     )
     _round_numeric(monthly).to_csv(
-        output_dir / "monthly_metrics.csv", index=False, encoding="utf-8-sig"
+        output_dir / names["monthly"], index=False, encoding="utf-8-sig"
     )
 
     lines = [
@@ -394,20 +427,20 @@ def save_artifacts(
         "Top-N hit rate — доля фактических Top-N часов, найденных моделью;",
         "MAPE пиковых часов — MAPE на фактических Top-3 часах каждого дня.",
     ]
-    (output_dir / "summary.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (output_dir / names["readme"]).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     if make_plots:
         try:
             plot_actual_vs_predicted(
                 predictions,
-                output_dir / "actual_vs_predicted.png",
+                output_dir / names["period_plot"],
                 date_column=date_column,
                 hour_column=hour_column or HOUR_COLUMN,
                 actual_column=actual_column,
                 predicted_column=predicted_column,
             )
-            plot_daily_boxplots(per_day, output_dir / "daily_metrics_boxplot.png")
-            plot_monthly(monthly, output_dir / "monthly_metrics.png")
+            plot_daily_boxplots(per_day, output_dir / names["daily_plot"])
+            plot_monthly(monthly, output_dir / names["monthly_plot"])
         except Exception as error:  # графики не должны ломать расчёт метрик
             print(f"Не удалось построить графики: {error}")
 

@@ -33,8 +33,8 @@ CNN 1D прогнозирует 24 часа потребления на след
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Челябинская область | local, rolling | 269 | 6 456 | 92.6451 | 118.0153 | 2.3501 | 0.9192 | 12.6394 | 34.3247 | 47.9554 | 2.1888 | 94.6021 |
 
-Источник: [`results/metrics.csv`](results/metrics.csv),
-[`results/metrics_by_region.csv`](results/metrics_by_region.csv).
+Источник: [`results/summary_local_wf_2026-01_2026-09.csv`](results/summary_local_wf_2026-01_2026-09.csv),
+[`results/summary_local_wf_2026-01_2026-09_by_region.csv`](results/summary_local_wf_2026-01_2026-09_by_region.csv).
 
 ### 3.2. По месяцам
 
@@ -50,7 +50,7 @@ CNN 1D прогнозирует 24 часа потребления на след
 | 2026-08 | 31 | 87.2609 | 109.7124 | 2.2525 | 0.7441 | 19.3548 | 41.9355 | 54.1935 | 2.5096 |
 | 2026-09 | 26 | 86.1712 | 107.6453 | 2.1884 | 0.6862 | 15.3846 | 23.0769 | 40.7692 | 2.8571 |
 
-Источник: [`results/monthly_metrics.csv`](results/monthly_metrics.csv).
+Источник: [`results/monthly_local_wf_2026-01_2026-09.csv`](results/monthly_local_wf_2026-01_2026-09.csv).
 
 Наблюдается ухудшение качества в мае–июле: MAPE растёт до 3.79% в июне,
 RMSE — до 160.76. В августе–сентябре ошибка снижается, но остаётся выше
@@ -64,7 +64,7 @@ RMSE — до 160.76. В августе–сентябре ошибка сниж
 | 2026-02-12 | 27.0695 | 35.7666 | 0.5826 | 66.6667 | лучший день по RMSE и MAPE |
 | 2026-07-16 | 262.3328 | 277.4188 | 7.1777 | 0.0000 | худший день; требует отдельной проверки |
 
-Источник: [`results/forecast_metrics.csv`](results/forecast_metrics.csv).
+Источник: [`results/daily_local_wf_2026-01_2026-09.csv`](results/daily_local_wf_2026-01_2026-09.csv).
 
 ## 4. Пиковые часы
 
@@ -145,11 +145,11 @@ Top-5 49.89% против 48.12%. Однако ошибка именно на п
 ## 7. Артефакты
 
 - [README метода](README.md)
-- [Сводные метрики](results/metrics.csv)
-- [Метрики по дням](results/forecast_metrics.csv)
-- [Метрики по месяцам](results/monthly_metrics.csv)
-- [Почасовые прогнозы](results/predictions.csv)
-- [Факт и прогноз](results/actual_vs_predicted.png)
-- [Box-plot дневных метрик](results/daily_metrics_boxplot.png)
-- [Динамика по месяцам](results/monthly_metrics.png)
+- [Сводные метрики](results/summary_local_wf_2026-01_2026-09.csv)
+- [Метрики по дням](results/daily_local_wf_2026-01_2026-09.csv)
+- [Метрики по месяцам](results/monthly_local_wf_2026-01_2026-09.csv)
+- [Почасовые прогнозы](results/hourly_local_wf_2026-01_2026-09.csv)
+- [Факт и прогноз](results/plot_period_local_wf_2026-01_2026-09.png)
+- [Box-plot дневных метрик](results/plot_daily_local_wf_2026-01_2026-09.png)
+- [Динамика по месяцам](results/plot_monthly_local_wf_2026-01_2026-09.png)
 - [Пространственный эксперимент](results/spatial_experiment/metrics_comparison.csv)

@@ -314,11 +314,15 @@ def main() -> None:
         return
 
     predictions = pd.DataFrame(rows).sort_values(["date", "hour"])
+    period = (
+        f"{predictions['date'].min()[:7]}_{predictions['date'].max()[:7]}"
+    )
     save_artifacts(
         predictions,
         output_dir=args.output,
         region="Челябинская область",
         approach="spatial expanding (all regions as inputs)",
+        slug="multi_wf",
         make_plots=not args.no_plots,
     )
 
@@ -332,9 +336,9 @@ def main() -> None:
         pd.to_datetime(year_ahead["date"])
         + pd.to_timedelta(year_ahead["hour"], unit="h"),
     )
-    year = pd.Timestamp(args.start).year
+    year_ahead_path = args.output / f"hourly_multi_wf_{period}_datetime.csv"
     year_ahead.to_csv(
-        args.output / f"year_ahead_{year}.csv",
+        year_ahead_path,
         index=False,
         encoding="utf-8-sig",
     )
@@ -354,13 +358,13 @@ def main() -> None:
         "seed": args.seed,
         "mode": "expanding walk-forward, daily retrain",
     }
-    (args.output / "run_config.json").write_text(
+    (args.output / f"config_multi_wf_{period}.json").write_text(
         json.dumps(config, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
 
     print(f"Результаты: {args.output}")
-    print(f"Ряд для графика: {args.output / f'year_ahead_{year}.csv'}")
+    print(f"Ряд для графика: {year_ahead_path}")
 
 
 if __name__ == "__main__":

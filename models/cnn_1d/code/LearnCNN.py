@@ -258,6 +258,7 @@ def main() -> None:
         output_dir=args.output,
         region=args.region or "",
         approach="local (rolling daily retrain)",
+        slug="local_wf",
         make_plots=not args.no_plots,
     )
     print(f"Результаты сохранены: {args.output}")

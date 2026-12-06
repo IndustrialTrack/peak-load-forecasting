@@ -88,11 +88,11 @@
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 2026-01-01 — 2026-09-26 | 269 | 6 456 | 92.6451 | 118.0153 | 2.3501 | 0.9192 | 12.6394 | 34.3247 | 47.9554 | 2.1888 | 94.6021 |
 
-Источник чисел: [`results/metrics.csv`](results/metrics.csv).
-Полная сводка: [`results/summary.txt`](results/summary.txt).
+Источник чисел: [`results/summary_local_wf_2026-01_2026-09.csv`](results/summary_local_wf_2026-01_2026-09.csv).
+Полная сводка: [`results/readme_local_wf_2026-01_2026-09.txt`](results/readme_local_wf_2026-01_2026-09.txt).
 
 > `RMSE = 118.0153` — pooled RMSE по всем 6 456 часам. Средний дневной RMSE
-> равен 110.3322; эта величина приведена в `summary.txt` для сверки со
+> равен 110.3322; эта величина приведена в `readme_local_wf_2026-01_2026-09.txt` для сверки со
 > старыми отчётами, где метрика усреднялась по дням.
 
 ### 6.2. Метрики по месяцам
@@ -109,16 +109,16 @@
 | 2026-08 | 87.2609 | 109.7124 | 2.2525 | 0.7441 | 19.3548 | 41.9355 | 54.1935 | 2.5096 |
 | 2026-09 | 86.1712 | 107.6453 | 2.1884 | 0.6862 | 15.3846 | 23.0769 | 40.7692 | 2.8571 |
 
-Источник: [`results/monthly_metrics.csv`](results/monthly_metrics.csv).
+Источник: [`results/monthly_local_wf_2026-01_2026-09.csv`](results/monthly_local_wf_2026-01_2026-09.csv).
 
 ### 6.3. Графики и почасовые прогнозы
 
-- [Факт и прогноз CNN](results/actual_vs_predicted.png)
-- [Box-plot дневных метрик](results/daily_metrics_boxplot.png)
-- [Динамика MAPE и Top-3 по месяцам](results/monthly_metrics.png)
-- [Почасовые прогнозы](results/predictions.csv)
-- [Метрики по дням](results/forecast_metrics.csv)
-- [План vs CNN на 2026](results/comparison_2026/comparison_2026.png)
+- [Факт и прогноз CNN](results/plot_period_local_wf_2026-01_2026-09.png)
+- [Box-plot дневных метрик](results/plot_daily_local_wf_2026-01_2026-09.png)
+- [Динамика MAPE и Top-3 по месяцам](results/plot_monthly_local_wf_2026-01_2026-09.png)
+- [Почасовые прогнозы](results/hourly_local_wf_2026-01_2026-09.csv)
+- [Метрики по дням](results/daily_local_wf_2026-01_2026-09.csv)
+- [План vs CNN на 2026](results/comparison_2026/plot_yearly_local_oneshot_2026.png)
 
 ## 7. Пространственный аспект (Задача 2)
 
@@ -164,9 +164,6 @@ python models/cnn_1d/code/learnOneDay.py --date 2026-09-26
 
 # 5. Проверка пространственного варианта на нескольких днях
 python models/cnn_1d/code/LearnCNN_MultiRegion.py --max-days 7 --epochs 2
-
-# 6. Контролируемый local vs spatial эксперимент
-python models/cnn_1d/code/compare_local_vs_spatial.py --epochs 20
 ```
 
 Быстрая проверка основного скрипта без полного переобучения:
@@ -177,7 +174,7 @@ python models/cnn_1d/code/LearnCNN.py --max-days 2 --epochs 2 --output /tmp/cnn_
 
 `artifacts/` не коммитятся: шаг 4 создаёт `cnn_168.keras` и `scaler.pkl`
 заново. Для графика «план vs CNN» обучите отдельную модель на истории до
-2026-01-01 (`--until 2025-12-31`) и передайте её пути в `generateCNN.py`,
+2026-01-01 (`--until 2025-12-31`) и передайте её пути в `year_compare_model.py`,
 чтобы не было утечки будущих данных.
 
 ## 9. Структура папки
@@ -190,26 +187,25 @@ models/cnn_1d/
 │   ├── LearnCNN.py                  # основной walk-forward
 │   ├── evaluate.py                  # пересчёт метрик
 │   ├── LearnCNN_MultiRegion.py      # пространственная CNN
-│   ├── compare_local_vs_spatial.py  # local vs spatial
 │   ├── train_final.py               # обучение модели для one-day
 │   ├── learnOneDay.py               # прогноз на один день
-│   ├── generateCNN.py               # график «план vs CNN»
+│   ├── year_compare_model.py        # график «план vs CNN»
 │   ├── analyzMetric.ipynb           # дополнительный анализ
 │   └── graph/                       # box-plot исходных данных
 ├── results/
-│   ├── metrics.csv
-│   ├── forecast_metrics.csv
-│   ├── monthly_metrics.csv
-│   ├── metrics_by_region.csv
-│   ├── predictions.csv
-│   ├── summary.txt
-│   ├── actual_vs_predicted.png
-│   ├── daily_metrics_boxplot.png
-│   ├── monthly_metrics.png
+│   ├── summary_local_wf_2026-01_2026-09.csv
+│   ├── summary_local_wf_2026-01_2026-09_by_region.csv
+│   ├── daily_local_wf_2026-01_2026-09.csv
+│   ├── monthly_local_wf_2026-01_2026-09.csv
+│   ├── hourly_local_wf_2026-01_2026-09.csv
+│   ├── readme_local_wf_2026-01_2026-09.txt
+│   ├── plot_period_local_wf_2026-01_2026-09.png
+│   ├── plot_daily_local_wf_2026-01_2026-09.png
+│   ├── plot_monthly_local_wf_2026-01_2026-09.png
 │   ├── one_day/
-│   ├── spatial_experiment/
-│   └── comparison_2026/             # план vs CNN (generateCNN.py)
-└── artifacts/                       # обученные модели (не коммитятся)
+│   ├── spatial_expanding_2026/       # multi-region walk-forward
+│   └── comparison_2026/              # план vs CNN (year_compare_model.py)
+└── artifacts/                        # обученные модели (не коммитятся)
 ```
 
 ## 10. Ограничения и честные оговорки
