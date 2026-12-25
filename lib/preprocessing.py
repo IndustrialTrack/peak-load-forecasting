@@ -358,7 +358,9 @@ def add_calendar(frame, years):
     frame["is_weekend"] = frame.ds.dt.dayofweek.ge(5).astype(int)
     frame["is_holiday"] = np.isin(days, hd).astype(int)
     frame["is_day_off"] = (frame.is_weekend.eq(1) | frame.is_holiday.eq(1)).astype(int)
-    frame["is_pre_holiday"] = np.isin(days, np.array(PRE_HOLIDAYS, dtype="datetime64[D]")).astype(int)
+    # День перед праздником: на день раньше каждой даты из календаря.
+    pre_holidays = hd - np.timedelta64(1, "D")
+    frame["is_pre_holiday"] = np.isin(days, pre_holidays).astype(int)
     frame["is_post_holiday"] = np.isin(days, hd + np.timedelta64(1, "D")).astype(int)
     frame["days_to_holiday"] = np.where(left < len(hd), (hd[np.minimum(left, len(hd) - 1)] - days).astype(int), 365)
     frame["days_from_holiday"] = np.where(right >= 0, (days - hd[np.maximum(right, 0)]).astype(int), 365)

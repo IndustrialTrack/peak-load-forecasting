@@ -1,0 +1,6 @@
+# Зависимости метода 3 (SARIMA/SARIMAX).
+# Версии, на которых получены результаты в results/:
+statsmodels==0.15.0
+pmdarima==2.1.1
+# Уже есть в общих requirements.txt репозитория:
+# pandas, numpy, matplotlib, seaborn, scikit-learn

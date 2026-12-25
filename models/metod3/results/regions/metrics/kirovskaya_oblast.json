@@ -1,0 +1,22 @@
+{
+    "region": "Кировская область",
+    "slug": "kirovskaya_oblast",
+    "order": "(0, 1, 2)",
+    "seasonal_order": "(0, 1, 1, 24)",
+    "evaluated_hours": 6288,
+    "evaluated_days": 262,
+    "MAE_MWh": 29.9656,
+    "RMSE_MWh": 39.5133,
+    "MASE": 0.9802,
+    "MAPE_pct": 3.5668,
+    "R2": 0.9175,
+    "Top1_pct": 20.61,
+    "Top3_pct": 55.22,
+    "Top5_pct": 68.85,
+    "PeakMAPE_pct": 4.2204,
+    "mean_load_MWh": 838.1,
+    "n_sims": 10000,
+    "elapsed_s": 1626.5,
+    "forecast_file": "models/metod3/results/regions/kirovskaya_oblast_forecast_hourly.csv",
+    "forecast_mode": "plain"
+}

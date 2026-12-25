@@ -471,8 +471,8 @@ def plot_actual_vs_predicted(
 
     daily = data.groupby(date_column)[[actual_column, predicted_column]].mean()
     axes[0].plot(daily.index, daily[actual_column], label="Факт", linewidth=1.2)
-    axes[0].plot(daily.index, daily[predicted_column], label="Прогноз CNN", linewidth=1.2)
-    axes[0].set_title("Среднесуточное потребление: факт и прогноз CNN")
+    axes[0].plot(daily.index, daily[predicted_column], label="Прогноз", linewidth=1.2)
+    axes[0].set_title("Среднесуточное потребление: факт и прогноз")
     axes[0].set_ylabel("МВт·ч")
     axes[0].legend()
     axes[0].grid(True, alpha=0.3)
@@ -488,7 +488,7 @@ def plot_actual_vs_predicted(
     axes[1].plot(
         recent[date_column] + pd.to_timedelta(recent[hour_column], unit="h"),
         recent[predicted_column],
-        label="Прогноз CNN",
+        label="Прогноз",
         linewidth=1.2,
     )
     axes[1].set_title(f"Последние {len(recent_dates)} дней: почасовое сравнение")
@@ -546,7 +546,7 @@ def plot_monthly(monthly: pd.DataFrame, path: str | Path) -> None:
     fig, axis = plt.subplots(figsize=(12, 5))
     axis.plot(monthly["month"], monthly["MAPE"], marker="o", label="MAPE, %")
     axis.plot(monthly["month"], monthly["Top3_hit"], marker="s", label="Top-3 hit, %")
-    axis.set_title("Качество CNN по месяцам")
+    axis.set_title("Качество прогноза по месяцам")
     axis.set_ylabel("%")
     axis.grid(True, alpha=0.3)
     axis.legend()

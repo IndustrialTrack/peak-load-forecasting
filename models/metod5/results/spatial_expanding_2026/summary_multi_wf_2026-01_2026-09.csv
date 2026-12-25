@@ -1,0 +1,2 @@
+﻿period_start,period_end,region,approach,n_days,n_hours,MAE,RMSE,MAPE,R2,Top1_hit,Top3_hit,Top5_hit,Peak_MAPE,Peak_MAE,WAPE
+2026-01-01,2026-09-19,Челябинская область,"N-HITS, spatial (neighboring regions as hist_exog)",262,6288,88.1186,111.6749,2.1894,0.9292,13.3588,34.4784,49.084,2.7279,116.9475,2.1665

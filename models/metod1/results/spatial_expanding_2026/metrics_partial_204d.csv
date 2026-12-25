@@ -1,0 +1,2 @@
+﻿period_start,period_end,region,approach,n_days,n_hours,MAE,RMSE,MAPE,R2,Top1_hit,Top3_hit,Top5_hit,Peak_MAPE,Peak_MAE,WAPE
+2026-01-01,2026-07-23,Челябинская область,"spatial expanding, 5 regions (partial run)",204,4896,100.4827,128.1525,2.4543,0.9194,11.7647,29.085,44.3137,2.6431,117.294,2.4442

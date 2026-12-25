@@ -1,0 +1,39 @@
+{
+  "target": "electricity_75",
+  "peers": [
+    "electricity_33",
+    "electricity_57",
+    "electricity_71",
+    "electricity_94"
+  ],
+  "data_dir": "/content/energy1/data/clean",
+  "train_start": "2022-01-01 00:00:00",
+  "test_start": "2026-01-01",
+  "test_end": "2026-09-19",
+  "n_days": 262,
+  "window": 168,
+  "horizon": 24,
+  "hist_exog": [
+    "electricity_33",
+    "electricity_57",
+    "electricity_71",
+    "electricity_94"
+  ],
+  "futr_exog": [
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "is_weekend",
+    "doy_sin",
+    "doy_cos",
+    "month_sin",
+    "month_cos",
+    "is_holiday",
+    "is_holiday_around"
+  ],
+  "max_steps": 1000,
+  "batch_windows": 1024,
+  "refit": true,
+  "mode": "spatial expanding walk-forward, daily retrain"
+}

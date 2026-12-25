@@ -1,0 +1,4 @@
+﻿source,top_n,hits,total,hit_rate_pct,peak_mape_top3_pct
+models/metod3/results/forecast_2026_improved_hourly.csv,1,38,269,14.13,2.4977
+models/metod3/results/forecast_2026_improved_hourly.csv,3,270,807,33.46,2.4977
+models/metod3/results/forecast_2026_improved_hourly.csv,5,641,1345,47.66,2.4977

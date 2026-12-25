@@ -1,0 +1,3 @@
+﻿model,variant,participant,region,period,evaluated_hours,evaluated_days,MAE_MWh,MSE,RMSE_MWh,MASE,MAPE_pct,R2,Top1_pct,Top3_pct,Top5_pct,PeakMAPE_pct,forecast_file
+SARIMA (baseline),baseline,Участник 3,Челябинская область,2026-01-01 — 2026-09-26,6456,269,99.8522,15897.7533,126.0863,0.9984,2.4626,0.9078,14.13,34.7,50.33,2.4816,models/metod3/results/forecast_2026_baseline_hourly.csv
+SARIMAX + календарь (improved),improved,Участник 3,Челябинская область,2026-01-01 — 2026-09-26,6456,269,90.1836,12963.9516,113.8594,0.9017,2.2413,0.9248,14.13,33.46,47.66,2.4977,models/metod3/results/forecast_2026_improved_hourly.csv

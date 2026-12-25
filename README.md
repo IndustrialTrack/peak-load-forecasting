@@ -1,158 +1,134 @@
-## Команда
-1) Дивиченская А.А. ЕТ-243 - [N-HITS](N-HITS/README.md)
-2) Пугач С.Е. ЕТ-243 - [CNN 1D](models/cnn_1d/README.md)
-3) Никитин А.С. ЕТ-212 - [LightGBM](models/lightgbm/README.md)
-4) Вайнерт А.С. ЕТ-213 - [SARIMA](SARIMA/README.md)
-5) Кротиков Я.Е. ЕТ-213 - [prophet](models/prophet/README.md)
-# Прогнозирование пиковых часов электропотребления энергосистемы на сутки вперед
+# Прогнозирование пиковых часов электропотребления
 
-Программный модуль для автоматизированного сбора исторических данных об электропотреблении и прогнозирования **трёх наиболее нагруженных часов следующего дня** для выбранной энергосистемы (региона).
+Модуль сбора исторических данных СО ЕЭС и прогнозирования почасового
+потребления на сутки вперёд с выделением трёх наиболее нагруженных часов.
+Целевой регион — Челябинская область; в пространственных экспериментах
+используются регионы 33, 57, 71, 75 и 94.
 
-Проект предназначен для исследования применимости статистических методов и методов машинного обучения к задаче прогнозирования суточного профиля электропотребления и выявления часов локального максимума нагрузки.
+## Команда и роли
 
----
+| Участник | Группа | Метод | Папка |
+|---|---|---|---|
+| Дивиченская А. А. | ЕТ-243 | N-HITS | [`models/metod5`](models/metod5/) |
+| Пугач С. Е. | ЕТ-243 | CNN 1D | [`models/metod1`](models/metod1/) |
+| Никитин А. С. | ЕТ-212 | LightGBM | [`models/metod2`](models/metod2/) |
+| Вайнерт А. С. | ЕТ-213 | SARIMA | [`models/metod3`](models/metod3/) |
+| Кротиков Я. Е. | ЕТ-213 | Prophet | [`models/metod4`](models/metod4/) |
 
-## О проекте
+## Результаты (обновлено 2026-12-11)
 
-Точное определение часов максимального электропотребления важно для планирования режимов работы энергосистемы и анализа нагрузки.
+| Метод | Участник | Режим и период | MAE, МВт·ч | MAPE, % | Top-3, % | R² | Результаты |
+|---|---|---|---:|---:|---:|---:|---|
+| CNN 1D | Пугач С. Е. | локальный walk-forward, 2026-01-01 — 2026-09-26 (269 суток) | 92,6451 | 2,3501 | 34,3247 | 0,9192 | [`summary`](models/metod1/results/summary_local_wf_2026-01_2026-09.csv) · [`report`](models/metod1/report.md) |
+| CNN 1D | Пугач С. Е. | пространственный walk-forward, 2026-01-01 — 2026-09-19 (262 суток) | 104,6441 | 2,5766 | 29,3893 | 0,9004 | [`summary`](models/metod1/results/spatial_expanding_2026/summary_multi_wf_2026-01_2026-09.csv) |
+| LightGBM | Никитин А. С. | локальный walk-forward, 2026-01-01 — 2026-09-19 (262 суток) | 78,3018 | 1,9455 | 38,1679 | 0,9444 | [`metrics.csv`](models/metod2/results/metrics.csv) · [`report`](models/metod2/report.md) |
+| LightGBM | Никитин А. С. | пространственный walk-forward, 2026-01-01 — 2026-09-19 (262 суток) | 78,8224 | 1,9577 | 38,2952 | 0,9437 | [`metrics.csv`](models/metod2/results/metrics.csv) |
+| LightGBM | Никитин А. С. | годовой прогноз, 2026-01-01 — 2026-09-19 | 154,4886 | 3,7405 | 36,6412 | 0,7866 | [`metrics.csv`](models/metod2/results/metrics.csv) |
+| SARIMA/SARIMAX + календарь | Вайнерт А. С. | walk-forward D+1, 2026-01-01 — 2026-09-26 (269 суток) | 90,1836 | 2,2413 | 33,4572 | 0,9248 | [`metrics.csv`](models/metod3/results/metrics.csv) · [`report`](models/metod3/report.md) |
+| Prophet | Кротиков Я. Е. | walk-forward, 2026-01-01 — 2026-09-18 (261 сутки) | 108,1717 | 2,6776 | 26,8199 | 0,8967 | [`metrics_75.csv`](models/metod4/results/metrics_75.csv) · [`report`](models/metod4/report.md) |
+| N-HITS | Дивиченская А. А. | локальный walk-forward, 2026-01-01 — 2026-09-26 (269 суток) | 90,49 | 2,25 | 34,32 | — | [`metrics_report.csv`](models/metod5/results/local_expanding_2026/metrics_report.csv) · [`report`](models/metod5/report.md) |
+| N-HITS | Дивиченская А. А. | пространственный walk-forward, 2026-01-01 — 2026-09-19 (262 суток) | 88,1186 | 2,1894 | 34,4784 | 0,9292 | [`summary`](models/metod5/results/spatial_expanding_2026/summary_multi_wf_2026-01_2026-09.csv) · [`report`](models/metod5/report.md) |
 
-Исторические почасовые данные о фактическом потреблении доступны на портале [Системного оператора Единой энергетической системы](https://br.so-ups.ru/). Однако для проведения регулярного анализа необходимо самостоятельно собирать исторические данные, обрабатывать их и формировать прогноз на следующие сутки.
+Примечания. Для локального N-HITS указан строгий Top-3 hit-rate; R², Top-1
+и Top-5 в историческом прогоне не рассчитывались. Пространственный N-HITS
+посчитан через `lib.metrics` и содержит полный набор метрик.
 
-## Цель
+Пространственный вариант N-HITS (четыре соседних региона как `hist_exog`)
+на общем для пяти регионов окне 01.01–19.09.2026 (262 суток) даёт
+MAE **88,12 МВт·ч**, MAPE **2,19 %**, Top-3 **34,48 %** и R² **0,929**.
+На тех же датах это немного лучше локального N-HITS (MAE 90,34 МВт·ч,
+MAPE 2,24 %, Top-3 34,35 %); подробности —
+[`comparison_local_vs_spatial.csv`](models/metod5/results/spatial_expanding_2026/comparison_local_vs_spatial.csv).
 
-Разработать программный модуль сбора данных с портала СО ЕЭС и построения вероятностного прогноза **трёх наиболее нагруженных часов электропотребления на следующие сутки** для выбранной энергосистемы или региона.
+SARIMAX дополнительно прогнан по всем пяти регионам выгрузки тем же
+протоколом: nMAE 1,0–3,6 %, R² 0,90–0,99, Top-3 33–55 %; против
+сезонно-наивного прогноза «сутки назад» — лучше по MAE в 4 регионах из 5.
+Подробности — [`results/regions/summary.md`](models/metod3/results/regions/summary.md).
 
----
+Полная сводка и сравнение методов: [`RESULTS.md`](RESULTS.md).
 
-## Основные задачи
-
-1. Разработать модуль автоматизированного сбора почасовых данных с портала СО ЕЭС.
-2. Сформировать исторический датасет за период не менее 2–3 лет.
-3. Выполнить предварительную обработку данных:
-
-   * обработку пропусков;
-   * обнаружение выбросов;
-   * проверку временной последовательности;
-   * обработку переходов на летнее/зимнее время при наличии;
-   * контроль корректности значений.
-4. Исследовать закономерности суточного и недельного профиля электропотребления.
-5. Реализовать статистические базовые модели.
-6. Реализовать модели машинного обучения и/или глубокого обучения.
-7. Сформировать прогноз почасового потребления на следующие сутки.
-8. Определить три часа с максимальным прогнозируемым потреблением.
-9. Рассчитать вероятностную оценку попадания каждого часа в Top-3.
-10. Провести сравнительный анализ моделей на отложенной тестовой выборке.
-
----
-
-## Данные
-
-Источником исторических данных является портал Системного оператора Единой энергетической системы:
-
-**Источник:** [br.so-ups.ru](https://br.so-ups.ru/)
-
-Для каждого часа сохраняются данные о фактическом электропотреблении выбранной энергосистемы/региона.
-
-Предполагаемый период исторических данных:
+## Структура репозитория
 
 ```text
-2022–2025
+energy1/
+├── README.md
+├── RESULTS.md
+├── requirements.txt
+├── data/
+│   ├── raw/                  # сырые выгрузки по регионам
+│   └── clean/                # очищенные часовые ряды
+├── lib/                      # общие модули
+│   ├── preprocessing.py      # единая предобработка
+│   ├── split.py              # единый train/test split
+│   └── metrics.py            # единые метрики
+├── utils/
+│   └── prepare_data.py       # подготовка данных
+├── models/
+│   ├── metod1/               # CNN 1D
+│   ├── metod2/               # LightGBM
+│   ├── metod3/               # SARIMA
+│   ├── metod4/               # Prophet
+│   └── metod5/               # N-HITS
+└── docs/                     # текстовые отчёты по методам
 ```
-Пример структуры данных:
 
-| Поле                 | Описание                           |
-| -------------------- | ---------------------------------- |
-| `datetime`           | Дата и час измерения               |
-| `region`             | Энергосистема / регион             |
-| `actual_consumption` | Фактическое потребление, МВт·ч     |
-| `hour`               | Час суток                          |
-| `day_of_week`        | День недели                        |
-| `is_holiday`         | Признак выходного/праздничного дня |
+## Как воспроизвести
 
-Набор признаков может расширяться в процессе исследования.
-
----
-
-## Статус проекта
-
-**В разработке.** Основные результаты уже сохранены в репозитории; часть
-дополнительных методов ещё приводится к общей структуре.
-
-## Что уже сделано
-
-Актуально на **2026-12-06**. Полная сводка чисел и ссылок находится в
-[`RESULTS.md`](RESULTS.md).
-
-### Данные и общая инфраструктура
-
-- Собраны и очищены почасовые ряды по пяти регионам: **33, 57, 71, 75, 94**.
-  Сырые данные — [`data/raw/`](data/raw/), очищенные —
-  [`data/clean/`](data/clean/).
-- Подготовлены общие модули: [`lib/preprocessing.py`](lib/preprocessing.py),
-  [`lib/split.py`](lib/split.py), [`lib/metrics.py`](lib/metrics.py).
-  Они используются в LightGBM и CNN 1D; SARIMA и Prophet пока работают
-  через собственные исторические пайплайны.
-- Зависимости зафиксированы в [`requirements.txt`](requirements.txt).
-- Скрипт подготовки данных: [`utils/prepare_data.py`](utils/prepare_data.py).
-
-### Методы и результаты
-
-| Метод | Участник | Статус | Что сделано | Ключевой результат | Артефакты |
-|---|---|---|---|---|---|
-| LightGBM | Никитин А.С., ЕТ-212 | готово | Годовой прогноз, локальный и пространственный walk-forward, отчёт и графики | Локальный WF, 262 суток: MAE **78,3018**, MAPE **1,9455%**, Top-3 **38,1679%**. Пространственный WF: MAE **78,8224**, Top-3 **38,2952%** | [`README`](models/lightgbm/README.md) · [`report`](models/lightgbm/report.md) · [`metrics.csv`](models/lightgbm/results/metrics.csv) |
-| CNN 1D, walk-forward (local, 1 регион) | Пугач С.Е., ЕТ-243 | готово | Ежедневное переобучение на расширяющейся истории, 269 полных суток 2026 года | MAE **92,6451**, MAPE **2,3501%**, R² **0,9192**, Top-3 **34,3247%** | [`README`](models/cnn_1d/README.md) · [`report`](models/cnn_1d/report.md) · [`summary`](models/cnn_1d/results/summary_local_wf_2026-01_2026-09.csv) |
-| CNN 1D, walk-forward (multi-region, 5 регионов) | Пугач С.Е., ЕТ-243 | готово | Expanding walk-forward с пятью регионами (33, 57, 71, 75, 94), прогноз по Челябинской области, 262 суток 2026 года | MAE **104,6441**, MAPE **2,5766%**, R² **0,9004**, Top-3 **29,3893%** | [`summary`](models/cnn_1d/results/spatial_expanding_2026/summary_multi_wf_2026-01_2026-09.csv) |
-| SARIMA | Вайнерт А.С., ЕТ-213 | результаты есть, оформление не завершено | Rolling-прогноз и расчёт метрик | MAE **84,2663**, MAPE **2,0428%**, Hit-Rate **32,1260%** на 6459 часах 2026 года | [`metrics`](SARIMA/model_comparison_metrics.csv) · [`forecast`](SARIMA/forecast_2026_improved_hourly.csv) |
-| Prophet | Кротиков Я.Е., ЕТ-213 | частично | Пайплайн Prophet, подбор параметров, годовой график | Сводные метрики в CSV пока не сохранены | [`README`](prophet/README.md) · [`график`](prophet/forecast_year_75_prophet_2026.png) |
-| N-HITS | Дивиченская А.А., ЕТ-243 | внешний Colab | Модель исследовалась во внешнем Colab | Результаты в репозиторий пока не перенесены | [`README`](N-HITS/README.md) |
-
-### CNN 1D: два эксперимента
-
-| Метод | Период оценки | MAE, МВт·ч | RMSE, МВт·ч | MAPE, % | R² | Top-1, % | Top-3, % | Top-5, % | MAPE пиковых часов, % | Ссылка на результаты |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| CNN 1D, walk-forward (local, 1 регион) | 01.01.2026–26.09.2026, 269 суток | 92,6451 | 118,0153 | 2,3501 | 0,9192 | 12,6394 | 34,3247 | 47,9554 | 2,1888 | [`summary`](models/cnn_1d/results/summary_local_wf_2026-01_2026-09.csv) |
-| CNN 1D, walk-forward (multi-region, 5 регионов) | 01.01.2026–19.09.2026, 262 суток | 104,6441 | 132,4743 | 2,5766 | 0,9004 | 12,2137 | 29,3893 | 45,2672 | 3,0654 | [`summary`](models/cnn_1d/results/spatial_expanding_2026/summary_multi_wf_2026-01_2026-09.csv) |
-
-Локальный вариант использует один ряд (Челябинская область), multi-region —
-пять рядов (33, 57, 71, 75, 94); прогноз в обоих случаях строится по региону 75.
-Период multi-region короче (262 против 269 суток), потому что ряд региона 57
-заканчивается 19.09.2026 и определяет общий доступный диапазон. Локальный
-walk-forward точнее по всем метрикам, включая пиковые часы.
-
-### Как воспроизвести
+Установка зависимостей и подготовка данных:
 
 ```bash
 python -m pip install -r requirements.txt
 python -m utils.prepare_data
-
-# LightGBM
-python -m models.lightgbm.forecast --year-ahead
-python -m models.lightgbm.forecast
-python -m models.lightgbm.spatial_forecast
-python -m models.lightgbm.evaluate
-
-# CNN 1D: локальный walk-forward и пересчёт метрик
-python models/cnn_1d/code/LearnCNN.py
-python models/cnn_1d/code/evaluate.py
-
-# CNN 1D: multi-region expanding walk-forward (долго, много переобучений)
-python models/cnn_1d/code/LearnCNN_MultiRegion.py --workers 8
 ```
 
-Команды и параметры конкретных методов также описаны в их `README.md`.
+CNN 1D:
 
-### Ссылки на все результаты
+```bash
+python models/metod1/code/LearnCNN.py
+python models/metod1/code/evaluate.py
+python models/metod1/code/LearnCNN_MultiRegion.py --workers 8
+```
+
+LightGBM:
+
+```bash
+python -m models.metod2.forecast --year-ahead
+python -m models.metod2.forecast
+python -m models.metod2.spatial_forecast
+python -m models.metod2.evaluate
+```
+
+SARIMA, Prophet и N-HITS: команды запуска и параметры приведены в README
+методов — [`models/metod3/README.md`](models/metod3/README.md),
+[`models/metod4/README.md`](models/metod4/README.md),
+[`models/metod5/README.md`](models/metod5/README.md).
+
+N-HITS запускается ноутбуками в Colab/Jupyter:
+
+* локальный вариант (только Челябинская область) —
+  [`nhits_training.ipynb`](models/metod5/nhits_training.ipynb);
+* пространственный вариант (четыре соседних региона как `hist_exog`) —
+  [`nhits_spatial.ipynb`](models/metod5/nhits_spatial.ipynb).
+
+## Ссылки на все результаты
 
 - [Сводный файл результатов](RESULTS.md)
-- [LightGBM: краткий отчёт](docs/lightgbm.md) · [полный отчёт](models/lightgbm/report.md)
-- [CNN 1D: краткий отчёт](docs/cnn_1d.md) · [полный отчёт](models/cnn_1d/report.md)
-- [SARIMA: метрики](SARIMA/model_comparison_metrics.csv) · [прогноз](SARIMA/forecast_2026_improved_hourly.csv)
-- [Prophet: описание](prophet/README.md) · [годовой график](prophet/forecast_year_75_prophet_2026.png)
-- [N-HITS: внешний Colab](N-HITS/README.md)
-- [Очищенные данные](data/clean/) · [общие модули](lib/)
+- CNN 1D: [README](models/metod1/README.md) · [отчёт](models/metod1/report.md) · [результаты](models/metod1/results/)
+- LightGBM: [README](models/metod2/README.md) · [отчёт](models/metod2/report.md) · [результаты](models/metod2/results/)
+- SARIMA: [README](models/metod3/README.md) · [метрики](models/metod3/results/metrics.csv) · [отчёт](models/metod3/report.md) · [прогноз](models/metod3/results/forecast_2026_improved_hourly.csv)
+- Prophet: [README](models/metod4/README.md) · [отчёт](models/metod4/report.md) · [результаты](models/metod4/results/)
+- N-HITS: [README](models/metod5/README.md) · [локальный ноутбук](models/metod5/nhits_training.ipynb) · [пространственный ноутбук](models/metod5/nhits_spatial.ipynb) · [локальные результаты](models/metod5/results/local_expanding_2026/) · [пространственные результаты](models/metod5/results/spatial_expanding_2026/)
+- Общие артефакты: [очищенные данные](data/clean/) · [общие модули](lib/)
+
+## Ограничения текущей версии
+
+- Методы 1, 2, 3, 4 и 5 используют общие модули `lib/preprocessing.py`,
+  `lib/split.py`, `lib/metrics.py`; метод 3 при другом API общего `lib/`
+  берёт совместимую копию `models/metod3/_lib/`.
+- Полный календарный год не оценён: фактические данные заканчиваются
+  2026-09-27, поэтому во всех методах доступно 261–269 полных суток.
+- У Prophet нет графиков в `results/`.
 
 ## Заказчик
 
-Проект разработан в рамках задания для:
-
-**ООО «ТЕРА»**
+ООО «ТЕРА».

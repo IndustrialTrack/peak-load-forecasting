@@ -1,0 +1,22 @@
+{
+    "region": "Удмуртская Республика",
+    "slug": "udmurtskaya_respublika",
+    "order": "(0, 1, 2)",
+    "seasonal_order": "(0, 1, 1, 24)",
+    "evaluated_hours": 6288,
+    "evaluated_days": 262,
+    "MAE_MWh": 39.3787,
+    "RMSE_MWh": 53.1864,
+    "MASE": 0.8382,
+    "MAPE_pct": 3.7733,
+    "R2": 0.8973,
+    "Top1_pct": 23.28,
+    "Top3_pct": 48.47,
+    "Top5_pct": 61.98,
+    "PeakMAPE_pct": 4.5685,
+    "mean_load_MWh": 1100.2,
+    "n_sims": 10000,
+    "elapsed_s": 1166.4,
+    "forecast_file": "models/metod3/results/regions/udmurtskaya_respublika_forecast_hourly.csv",
+    "forecast_mode": "plain"
+}

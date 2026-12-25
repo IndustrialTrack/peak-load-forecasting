@@ -1,0 +1,22 @@
+{
+    "region": "Челябинская область",
+    "slug": "chelyabinsk_oblast",
+    "order": "(2, 1, 1)",
+    "seasonal_order": "(3, 1, 0, 24)",
+    "evaluated_hours": 6456,
+    "evaluated_days": 269,
+    "MAE_MWh": 90.1836,
+    "RMSE_MWh": 113.8594,
+    "MASE": 0.9017,
+    "MAPE_pct": 2.2413,
+    "R2": 0.9248,
+    "Top1_pct": 14.13,
+    "Top3_pct": 33.46,
+    "Top5_pct": 47.66,
+    "PeakMAPE_pct": 2.4977,
+    "mean_load_MWh": 4250.2,
+    "n_sims": 10000,
+    "forecast_mode": "canonical",
+    "elapsed_s": 0.0,
+    "forecast_file": "models/metod3/results/regions/chelyabinsk_oblast_forecast_hourly.csv"
+}

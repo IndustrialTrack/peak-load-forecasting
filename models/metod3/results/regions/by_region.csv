@@ -1,0 +1,6 @@
+﻿region,slug,order,seasonal_order,evaluated_hours,evaluated_days,MAE_MWh,RMSE_MWh,MASE,MAPE_pct,R2,Top1_pct,Top3_pct,Top5_pct,PeakMAPE_pct,mean_load_MWh,n_sims,forecast_mode,elapsed_s,forecast_file
+Кировская область,kirovskaya_oblast,"(0, 1, 2)","(0, 1, 1, 24)",6288,262,29.9656,39.5133,0.9802,3.5668,0.9175,20.61,55.22,68.85,4.2204,838.1,10000,plain,1626.5,models/metod3/results/regions/kirovskaya_oblast_forecast_hourly.csv
+Удмуртская Республика,udmurtskaya_respublika,"(0, 1, 2)","(0, 1, 1, 24)",6288,262,39.3787,53.1864,0.8382,3.7733,0.8973,23.28,48.47,61.98,4.5685,1100.2,10000,plain,1166.4,models/metod3/results/regions/udmurtskaya_respublika_forecast_hourly.csv
+Пермский край,permsky_krai,"(2, 1, 2)","(0, 1, 1, 24)",6264,261,49.037,64.2695,0.8548,1.8669,0.9679,26.44,48.66,58.01,1.9269,2722.1,10000,plain,1368.6,models/metod3/results/regions/permsky_krai_forecast_hourly.csv
+Челябинская область,chelyabinsk_oblast,"(2, 1, 1)","(3, 1, 0, 24)",6456,269,90.1836,113.8594,0.9017,2.2413,0.9248,14.13,33.46,47.66,2.4977,4250.2,10000,canonical,0.0,models/metod3/results/regions/chelyabinsk_oblast_forecast_hourly.csv
+Тюменская область,tyumenskaya_oblast,"(1, 1, 1)","(2, 1, 0, 24)",6288,262,105.5883,140.045,1.0806,1.0993,0.9886,31.3,50.0,57.94,1.169,10254.6,10000,integrate,2333.4,models/metod3/results/regions/tyumenskaya_oblast_forecast_hourly.csv

@@ -1,0 +1,17 @@
+{
+    "region": "Челябинская область",
+    "order": [
+        2,
+        1,
+        1
+    ],
+    "seasonal_order": [
+        3,
+        1,
+        0,
+        24
+    ],
+    "aic": null,
+    "models_tried": 0,
+    "note": "порядки из канонического прогона sarima_calendar.py (auto_arima)"
+}

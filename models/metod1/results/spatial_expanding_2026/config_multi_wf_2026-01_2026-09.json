@@ -1,0 +1,21 @@
+{
+  "target": "electricity_75",
+  "regions": [
+    "electricity_33",
+    "electricity_57",
+    "electricity_71",
+    "electricity_75",
+    "electricity_94"
+  ],
+  "data_dir": "C:\\Users\\savva\\Desktop\\ВУЗ\\Индустреальный трек\\Репозиторий Проекта\\peak-load-forecasting\\data\\clean",
+  "train_start": "2022-01-01 00:00:00",
+  "test_start": "2026-01-01",
+  "test_end": "2026-09-19",
+  "window": 168,
+  "horizon": 24,
+  "epochs": 50,
+  "batch_size": 32,
+  "workers": 1,
+  "seed": 42,
+  "mode": "expanding walk-forward, daily retrain"
+}

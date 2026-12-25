@@ -1,0 +1,22 @@
+{
+    "region": "Тюменская область",
+    "slug": "tyumenskaya_oblast",
+    "order": "(1, 1, 1)",
+    "seasonal_order": "(2, 1, 0, 24)",
+    "evaluated_hours": 6288,
+    "evaluated_days": 262,
+    "MAE_MWh": 105.5883,
+    "RMSE_MWh": 140.045,
+    "MASE": 1.0806,
+    "MAPE_pct": 1.0993,
+    "R2": 0.9886,
+    "Top1_pct": 31.3,
+    "Top3_pct": 50.0,
+    "Top5_pct": 57.94,
+    "PeakMAPE_pct": 1.169,
+    "mean_load_MWh": 10254.6,
+    "n_sims": 10000,
+    "elapsed_s": 2333.4,
+    "forecast_file": "models/metod3/results/regions/tyumenskaya_oblast_forecast_hourly.csv",
+    "forecast_mode": "integrate"
+}
